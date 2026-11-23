@@ -51,8 +51,8 @@ run_data_maintenance()
 {
 	NUM=$1
 
-	STREAM_START=$(( 1 + (STREAMS * (NUM - 1)) ))
-	STREAM_END=$(( STREAMS * NUM ))
+	STREAM_START=$(( 1 + (REFRESH_RUNS * (NUM - 1)) ))
+	STREAM_END=$(( REFRESH_RUNS * NUM ))
 
 	echo "**$(date) data maintenance test $NUM starting**"
 	S_TIME_POWER=$(date +%s)
@@ -185,6 +185,15 @@ if [ "${STREAMS}" = "" ]; then
 	exit 1
 fi
 
+# TPC-DS runs Sq refresh runs in all, Sq/2 in each Data Maintenance Test
+# (clauses 5.1.1 and 7.4.8.3), and requires Sq to be even and at least 4
+# (clause 7.4.6.9).  An odd number is rounded up, so that each Data
+# Maintenance Test has at least one refresh run.
+if [ "${STREAMS}" -lt 4 ] || [ $(( STREAMS % 2 )) -ne 0 ]; then
+	echo "WARNING: TPC-DS requires an even number of streams, 4 or more"
+fi
+REFRESH_RUNS=$(( (STREAMS + 1) / 2 ))
+
 if [ "${DSTOOLS}" = "" ]; then
 	echo "Error: DSTOOLS environment variable not set"
 	exit 1
@@ -249,7 +258,7 @@ fi
 
 # Generate refresh data.  Wait between update sets so that no more than
 # CPUS dsdgen processes run at the same time.
-for J in $(seq 1 $(( STREAMS * 2 ))); do
+for J in $(seq 1 $(( REFRESH_RUNS * 2 ))); do
 	DMDIR=${DS_DATA}/${J}
 	mkdir -p "${DMDIR}"
 	for I in $(seq 1 $CPUS); do

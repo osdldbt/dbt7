@@ -25,6 +25,8 @@ vX.Y.Z (YYYY-MM-DD)
   generation was chunked, so that single-processor systems load them
 - throughput-test: report failed data maintenance streams and fail the
   test after all streams and tests have run
+- throughput-test: run Sq/2 refresh runs in each data maintenance test
+  instead of Sq in each, per TPC-DS specification
 - AppImage: bump Touchstone Tools version from v0.10.0 to v0.10.5
 - Add dsgen and dsgen-clean make targets to apply the TPC-DS Tools patch
   series with quilt and build the tools, and to undo both
