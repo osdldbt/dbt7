@@ -80,6 +80,46 @@ maintenance run truncates and reloads them, as are the
 ``public.dm_<table>_<stream>`` tables that the data maintenance functions
 create to stage rows for each insert into Iceberg.
 
+**Partitioning** — The seven fact tables are partitioned on the date surrogate
+key that the data maintenance functions delete their rows by.
+``dbt7-coldfront-create-tables`` passes each partition specification to
+``coldfront.create_iceberg_table()``:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Table
+     - Partition specification
+   * - ``store_sales``
+     - ``truncate(30, ss_sold_date_sk)``
+   * - ``store_returns``
+     - ``truncate(30, sr_returned_date_sk)``
+   * - ``catalog_sales``
+     - ``truncate(30, cs_sold_date_sk)``
+   * - ``catalog_returns``
+     - ``truncate(30, cr_returned_date_sk)``
+   * - ``web_sales``
+     - ``truncate(30, ws_sold_date_sk)``
+   * - ``web_returns``
+     - ``truncate(30, wr_returned_date_sk)``
+   * - ``inventory``
+     - ``truncate(30, inv_date_sk)``
+
+The Iceberg ``truncate(30, ...)`` transform puts 30 consecutive key values in
+each partition, and ``date_dim`` has one ``d_date_sk`` value per day, so each
+partition holds 30 days of rows.  The other tables are not partitioned.  A
+``DELETE`` on a ColdFront table writes a delete file for every data file that
+holds a matching row, and later scans of the table read those delete files.
+Partitioning keeps the rows of each date range that data maintenance deletes
+in one or two partitions, so each ``DELETE`` writes fewer delete files.
+
+The TPC-DS specification allows horizontal partitioning on date surrogate keys
+into equally sized domains of a whole number of days, such as 30 days (clause
+2.5.3.8.3).  It requires the directives, DDL, and other details needed to
+replicate the partitioning to be disclosed (clauses 2.5.3.8.3 and 10.3.2.3).
+For this backend those are the ``coldfront.create_iceberg_table()`` calls in
+``dbt7-coldfront-create-tables``, summarized in the table above.
+
 **Data loading** — ``COPY`` is not supported on ColdFront views.  The load
 script uses a two-step approach:
 
