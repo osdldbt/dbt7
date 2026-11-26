@@ -51,3 +51,8 @@ export COLDFRONT_SECRET_KEY=adminsecret
 
 # AWS region — uncomment when COLDFRONT_BACKEND=aws.
 #export COLDFRONT_AWS_REGION=us-east-1
+
+# Command that runs ColdFront's compactor at the end of each Data Maintenance
+# Test.  The compactor connects to Lakekeeper and the object store at the
+# addresses the database server uses, so it must run where those resolve.
+#export COLDFRONT_COMPACTOR=compactor

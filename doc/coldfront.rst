@@ -66,6 +66,8 @@ ColdFront cold-tier variables:
      - Azure connection string (azure backend only)
    * - ``COLDFRONT_AWS_REGION``
      - AWS region (aws backend only)
+   * - ``COLDFRONT_COMPACTOR``
+     - Command that runs ColdFront's compactor (default ``compactor``)
 
 Implementation Notes
 --------------------
@@ -142,3 +144,30 @@ standby, ``coldfront.local_pg_dsn`` must point to the primary server.
 
 **Index creation** — No indexes are created.  All primary table data lives in
 Iceberg Parquet files.
+
+**Compaction** — At the end of each Data Maintenance Test, after its last
+refresh run, ``dbt7-coldfront-compact-tables`` runs ColdFront's compactor on
+each of the seven fact tables, all at the same time.  Each ``DELETE`` that data
+maintenance runs writes a delete file for every data file that holds a deleted
+row, and later scans of the table read all of them.  The compactor rewrites
+those data files without the deleted rows and drops the delete files that no
+longer apply.  It also rewrites small data files into fewer, larger ones.  dbt7
+passes it no options other than the database and the table, so it does not
+expire snapshots or remove orphan files.  The output of each Data Maintenance
+Test's compaction is saved in ``throughput/compact_1.txt`` and
+``throughput/compact_2.txt`` in the results directory.
+
+The compaction is supposed to be part of the Data Maintenance Test, so dbt7
+records the test's end time after the compaction finishes.  The specification
+requires the data maintenance functions to be implemented in SQL or procedural
+SQL (clause 5.1.5), and the compactor is a separate program, so the compaction
+step may need to be refactored.
+
+The compactor reads the Lakekeeper endpoint, the warehouse, and the object
+store credentials from the database server, then connects to Lakekeeper and
+the object store itself, so it must run where the addresses that the server
+uses resolve.  dbt7 runs ``compactor``, which pgEdge's ``pgedge-coldfront``
+package installs, or the command in ``COLDFRONT_COMPACTOR``.  The compactor
+connects to the ``DBT7DBNAME`` database, and takes the host, user, and password
+from the same environment variables as ``psql``, such as ``PGHOST``,
+``PGUSER``, and ``PGPASSWORD``.

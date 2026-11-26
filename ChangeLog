@@ -72,6 +72,8 @@ vX.Y.Z (YYYY-MM-DD)
   rather than the host
 - Add support for pgEdge Coldfront's decoupled mode
 - Add coldfrontea template for generating plans
+- coldfront: compact the fact tables at the end of each data maintenance
+  test
 
 v0.7.9 (2026-07-01)
 

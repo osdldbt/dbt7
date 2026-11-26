@@ -71,6 +71,20 @@ run_data_maintenance()
 			DM_FAILED=1
 		fi
 	done
+	# ColdFront keeps the delete files that the refresh runs' DELETEs
+	# write, and every later scan of a table reads them, until the table
+	# is compacted.  The compaction is supposed to be part of the Data
+	# Maintenance Test, so compact the tables after its last refresh run
+	# and before its end time is recorded.
+	if [ "${DATABASE}" = "coldfront" ]; then
+		if ! dbt7-coldfront-compact-tables \
+				> "${OUTPUT_DIR}/compact_${NUM}.txt" 2>&1
+		then
+			echo "ERROR: data maintenance test ${NUM} compaction" \
+				"failed, see ${OUTPUT_DIR}/compact_${NUM}.txt"
+			DM_FAILED=1
+		fi
+	fi
 	dbt7-"${DATABASE}"-time-statistics -e -n "DATAMAINT${NUM}"
 	E_TIME_POWER=$(date +%s)
 	DIFF_TIME=$(( E_TIME_POWER - S_TIME_POWER ))
@@ -332,6 +346,6 @@ if [ $PROFILE -eq 1 ]; then
 fi
 
 if [ "${DM_FAILED}" -ne 0 ]; then
-	echo "ERROR: one or more data maintenance streams failed"
+	echo "ERROR: data maintenance had failures, see above"
 	exit 1
 fi

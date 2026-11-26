@@ -1,4 +1,5 @@
-foreach (SCRIPT dbt7-coldfront-create-db
+foreach (SCRIPT dbt7-coldfront-compact-tables
+                dbt7-coldfront-create-db
                 dbt7-coldfront-create-tables
                 dbt7-coldfront-create-indexes
                 dbt7-coldfront-data-maintenance
@@ -16,7 +17,8 @@ foreach (SCRIPT dbt7-coldfront-create-db
 endforeach (SCRIPT)
 
 install (
-    PROGRAMS ${CMAKE_BINARY_DIR}/dbt7-coldfront-create-db
+    PROGRAMS ${CMAKE_BINARY_DIR}/dbt7-coldfront-compact-tables
+             ${CMAKE_BINARY_DIR}/dbt7-coldfront-create-db
              ${CMAKE_BINARY_DIR}/dbt7-coldfront-create-tables
              ${CMAKE_BINARY_DIR}/dbt7-coldfront-create-indexes
              ${CMAKE_BINARY_DIR}/dbt7-coldfront-data-maintenance
