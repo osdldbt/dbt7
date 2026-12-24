@@ -7,7 +7,7 @@ if (CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
         "cmake --preset release")
 endif ()
 
-project (dbt7 VERSION 0.7.9 LANGUAGES NONE)
+project (dbt7 VERSION 0.8.0 LANGUAGES NONE)
 
 # Mark a build that is not a release: with the commit it came from when
 # that commit is not tagged, and as dirty when the tree has uncommitted

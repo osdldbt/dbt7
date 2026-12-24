@@ -1,4 +1,4 @@
-vX.Y.Z (YYYY-MM-DD)
+v0.8.0 (2026-12-24)
 
 - Shellchecked all scripts
 - Report script now automatically determines which tests ran
